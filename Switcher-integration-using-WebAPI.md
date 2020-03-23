@@ -33,3 +33,30 @@ Define RESTful commands in HA, to be used in scripts.
         url: http://192.168.1.1:8000/switcher/turn_off
         method: "POST"
 
+## Scripts
+Define scripts in HA for turning on the Switcher, with and without timers, and turning it off.
+
+    script:
+
+      switcher_turn_on_timer_script:
+          alias: On with Timer
+          sequence:
+              - service: rest_command.switcher_turn_on
+                data_template:
+                  minutes: '{{ states("input_select.switcher_timer_minutes_input_select") }}'
+              - service: homeassistant.update_entity
+                entity_id: sensor.switcher_webapi
+
+      switcher_turn_on:
+          alias: Turn On
+          sequence:
+              - service: rest_command.switcher_turn_on
+              - service: homeassistant.update_entity
+                entity_id: sensor.switcher_webapi
+
+      switcher_turn_off:
+          alias: Turn Off
+          sequence:
+              - service: rest_command.switcher_turn_off
+              - service: homeassistant.update_entity
+                entity_id: sensor.switcher_webapi
