@@ -178,3 +178,7 @@ Define Switch in HA, which uses the sensor and scripts we defined before.
                   service: script.turn_on
                   data:
                     entity_id: script.switcher_turn_off
+
+# UI
+This is it. All that is left to define a nice UI and use all the above entities.
+But this is for another guide.
