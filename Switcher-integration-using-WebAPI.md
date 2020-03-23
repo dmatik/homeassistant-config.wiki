@@ -14,3 +14,22 @@ In this solution we will be using **Switcher water heater WebAPI**, running in d
   * device_id
   * device_pass
 * Install docker
+
+# How
+## WebAPI container
+Setup Switcher water heater WebAPI container in docker using its the [documentation](https://aioswitcher.readthedocs.io/projects/switcher_webapi/en/stable/).
+
+## RESTful commands
+Define RESTful commands in HA, to be used in scripts.
+
+    rest_command:
+
+      switcher_turn_on:
+        url: http://192.168.1.1:8000/switcher/turn_on
+        method: "POST"
+        payload: '{"minutes": "{{ minutes }}"}'
+
+      switcher_turn_off:
+        url: http://192.168.1.1:8000/switcher/turn_off
+        method: "POST"
+
