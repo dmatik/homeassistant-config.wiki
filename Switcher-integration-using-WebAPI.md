@@ -17,10 +17,30 @@ In this solution we will be using **Switcher water heater WebAPI**, running in d
 
 # How
 ## WebAPI container
-Setup Switcher water heater WebAPI container in docker using its the [documentation](https://aioswitcher.readthedocs.io/projects/switcher_webapi/en/stable/).
+Setup Switcher water heater WebAPI container in docker using its the [documentation](https://aioswitcher.readthedocs.io/projects/switcher_webapi/en/stable/).  
+This is example of working Docker Compose (change to your values):
+
+    version: '2'
+    services:
+        switcher_webapi:
+            image: tomerfi/switcher_webapi:latest
+            container_name: switcher_webapi
+            hostname: switcher_webapi
+            restart: always
+            network_mode: bridge
+            ports:
+              - 8000:8000
+            environment:
+                CONF_DEVICE_IP_ADDR: <<your Switcher IP address>>
+                CONF_PHONE_ID: <<your phone ID>>
+                CONF_DEVICE_ID: <<your device ID>>
+                CONF_DEVICE_PASSWORD: <<your device password>>
+                CONF_THROTTLE: 1.0
+
 
 ## RESTful commands
-Define RESTful commands in HA, to be used in scripts.
+Define RESTful commands in HA, to be used in scripts.  
+**_Change to your IP and port below._**
 
     rest_command:
 
@@ -34,7 +54,8 @@ Define RESTful commands in HA, to be used in scripts.
         method: "POST"
 
 ## Sensors
-Define RESTful Sensor and other Template sensors depending on it in HA.
+Define RESTful Sensor and other Template sensors depending on it in HA.  
+**_Change to your IP and port below._**
 
     sensor:
       - platform: rest
@@ -96,6 +117,18 @@ Define RESTful Sensor and other Template sensors depending on it in HA.
             icon_template: mdi:shower
             value_template: >-
               {{ state_attr('sensor.switcher_webapi', 'state') }}
+
+## Input Select
+Define Input Select in HA, to select the timings for the Turn On with timer script.
+
+    input_select:
+      switcher_timer_minutes_input_select:
+          name: Timer minutes
+          options:
+              - 15
+              - 30
+              - 45
+              - 60
 
 ## Scripts
 Define scripts in HA for turning on the Switcher, with and without timers, and turning it off.
