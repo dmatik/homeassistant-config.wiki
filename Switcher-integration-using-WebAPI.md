@@ -20,8 +20,9 @@ In this solution we will be using **Switcher water heater WebAPI**, running in d
 Setup Switcher water heater WebAPI container in docker using its the [documentation](https://aioswitcher.readthedocs.io/projects/switcher_webapi/en/stable/).  
 This is example of working Docker Compose (change to your values):
 
-    version: '2'
-    services:
+```YAML
+version: '2'
+services:
         switcher_webapi:
             image: tomerfi/switcher_webapi:latest
             container_name: switcher_webapi
@@ -35,14 +36,15 @@ This is example of working Docker Compose (change to your values):
                 CONF_PHONE_ID: <<your phone ID>>
                 CONF_DEVICE_ID: <<your device ID>>
                 CONF_DEVICE_PASSWORD: <<your device password>>
-                CONF_THROTTLE: 1.0
-
+                CONF_THROTTLE: 1.0 
+```
 
 ## RESTful commands
 Define RESTful commands in HA, to be used in scripts.  
 **_Change to your IP and port below._**
 
-    rest_command:
+```YAML
+rest_command:
 
       switcher_turn_on:
         url: http://192.168.1.1:8000/switcher/turn_on
@@ -52,12 +54,14 @@ Define RESTful commands in HA, to be used in scripts.
       switcher_turn_off:
         url: http://192.168.1.1:8000/switcher/turn_off
         method: "POST"
+```
 
 ## Sensors
 Define RESTful Sensor and other Template sensors depending on it in HA.  
 **_Change to your IP and port below._**
 
-    sensor:
+```YAML
+sensor:
       - platform: rest
         resource: http://192.168.1.1:8000/switcher/get_state
         name: Switcher WebAPI
@@ -116,12 +120,14 @@ Define RESTful Sensor and other Template sensors depending on it in HA.
             friendly_name: "State"
             icon_template: mdi:shower
             value_template: >-
-              {{ state_attr('sensor.switcher_webapi', 'state') }}
+              {{ state_attr('sensor.switcher_webapi', 'state') }}  
+```
 
 ## Input Select
 Define Input Select in HA, to select the timings for the Turn On with timer script.
 
-    input_select:
+```YAML
+input_select:
       switcher_timer_minutes_input_select:
           name: Timer minutes
           options:
@@ -129,12 +135,13 @@ Define Input Select in HA, to select the timings for the Turn On with timer scri
               - 30
               - 45
               - 60
+```
 
 ## Scripts
 Define scripts in HA for turning on the Switcher, with and without timers, and turning it off.
 
-    script:
-
+```YAML
+script:
       switcher_turn_on_timer_script:
           alias: On with Timer
           sequence:
@@ -157,11 +164,13 @@ Define scripts in HA for turning on the Switcher, with and without timers, and t
               - service: rest_command.switcher_turn_off
               - service: homeassistant.update_entity
                 entity_id: sensor.switcher_webapi
+```
 
 ## Switch
 Define Switch in HA, which uses the sensor and scripts we defined before.
 
-    switch:
+```YAML
+switch:
       - platform: template
         switches:
 
@@ -178,6 +187,7 @@ Define Switch in HA, which uses the sensor and scripts we defined before.
                   service: script.turn_on
                   data:
                     entity_id: script.switcher_turn_off
+```
 
 # UI
 This is it. All that is left to define a nice UI and use all the above entities.
