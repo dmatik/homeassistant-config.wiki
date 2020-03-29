@@ -39,6 +39,10 @@ services:
                 CONF_THROTTLE: 1.0 
 ```
 
+_**If you are using ARM system, like PRI, please use the below image:**_
+[https://hub.docker.com/r/avishayil/switcher_webapi](https://hub.docker.com/r/avishayil/switcher_webapi)
+
+
 ## RESTful commands
 Define RESTful commands in HA, to be used in scripts.  
 **_Change to your IP and port below._**
