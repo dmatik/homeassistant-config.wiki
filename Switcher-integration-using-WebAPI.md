@@ -43,14 +43,18 @@ Define RESTful commands in HA, to be used in scripts.
 ```YAML
 rest_command:
 
-      switcher_turn_on:
-        url: http://{{switcher_web_api_ip}}:{{switcher_web_api_port}}/switcher/turn_on?id={{switcher_device_id}}&ip={{switcher_ip}}
-        method: "POST"
-        payload: '{"minutes": "{{ minutes }}"}'
+  switcher_turn_on:
+    url: http://{{switcher_web_api_ip}}:{{switcher_web_api_port}}/switcher/turn_on?id={{switcher_device_id}}&ip={{switcher_ip}}
+    method: "POST"
 
-      switcher_turn_off:
-        url: http://{{switcher_web_api_ip}}:{{switcher_web_api_port}}/switcher/turn_off?id={{switcher_device_id}}&ip={{switcher_ip}}
-        method: "POST"
+  switcher_turn_on_timer:
+    url: http://{{switcher_web_api_ip}}:{{switcher_web_api_port}}/switcher/turn_on?id={{switcher_device_id}}&ip={{switcher_ip}}
+    method: "POST"
+    payload: '{"minutes": "{{minutes}}"}'
+
+  switcher_turn_off:
+    url: http://{{switcher_web_api_ip}}:{{switcher_web_api_port}}/switcher/turn_off?id={{switcher_device_id}}&ip={{switcher_ip}}
+    method: "POST"
 ```
 
 ## Sensors
@@ -146,7 +150,7 @@ script:
       switcher_turn_on_timer_script:
           alias: On with Timer
           sequence:
-              - service: rest_command.switcher_turn_on
+              - service: rest_command.switcher_turn_on_timer
                 data_template:
                   switcher_web_api_ip: <<WEB_API_IP>>
                   switcher_web_api_port: 8000
