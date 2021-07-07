@@ -1,28 +1,25 @@
 # What
-This is alternative option for integration of Switcher water heater in Home Assistant.  
-There are two existing components, both developed by [tomerfi](https://hub.docker.com/u/tomerfi) for that: 
+This is alternative option for integration of Switcher devices in Home Assistant.  
+There are two existing components, both developed by [TomerFi](https://github.com/TomerFi) for that: 
 * "switcher_aio" - Very old custom component and has issues with newer versions of HA.
 * "switcher_kis" - Newer component, already part of official HA releases. However it has very limited functionality. Also some people report they are getting timeouts while trying to load it during HA startup.  
 
-In this solution we will be using **Switcher water heater WebAPI**, running in docker, developed also by [tomerfi](https://hub.docker.com/u/tomerfi).
+In this solution we will be using [**Switcher WebAPI**](https://github.com/TomerFi/switcher_webapi), running in docker, developed also by [TomerFi](https://github.com/TomerFi).
 
 # Prerequisites
 * Install and configure your Switcher device.
-* Collect the following information from the device’s following NightRang3r instructions in the [Switcher-V2-Python repository](https://github.com/NightRang3r/Switcher-V2-Python):
+* Collect the following information from the device’s (Use this [script](https://github.com/TomerFi/aioswitcher/blob/dev/scripts/discover_devices.py) to retrieve the device_id):
   * ip_address
-  * phone_id
   * device_id
-  * device_pass
-* Install docker
+* Install docker (preferably with docker-compose)
 
 # How
 ## WebAPI container
-Setup Switcher water heater WebAPI container in docker using its the [documentation](https://aioswitcher.readthedocs.io/projects/switcher_webapi/en/stable/).  
+Setup Switcher WebAPI container in docker using its the [documentation](https://switcher-webapi.tomfi.info).  
 This is example of working Docker Compose (change to your values):
 
 ```YAML
-version: '2'
-services:
+
         switcher_webapi:
             image: tomerfi/switcher_webapi:latest
             container_name: switcher_webapi
@@ -32,11 +29,7 @@ services:
             ports:
               - 8000:8000
             environment:
-                CONF_DEVICE_IP_ADDR: <<your Switcher IP address>>
-                CONF_PHONE_ID: <<your phone ID>>
-                CONF_DEVICE_ID: <<your device ID>>
-                CONF_DEVICE_PASSWORD: <<your device password>>
-                CONF_THROTTLE: 1.0 
+                TZ: "Asia/Jerusalem" 
 ```
 
 _**If you are using ARM system, like PRI, please use the below image:**_
@@ -51,12 +44,12 @@ Define RESTful commands in HA, to be used in scripts.
 rest_command:
 
       switcher_turn_on:
-        url: http://192.168.1.1:8000/switcher/turn_on
+        url: http://{{switcher_web_api_ip}}:{{switcher_web_api_port}}/switcher/turn_on?id={{switcher_device_id}}&ip={{switcher_ip}}
         method: "POST"
         payload: '{"minutes": "{{ minutes }}"}'
 
       switcher_turn_off:
-        url: http://192.168.1.1:8000/switcher/turn_off
+        url: http://{{switcher_web_api_ip}}:{{switcher_web_api_port}}/switcher/turn_off?id={{switcher_device_id}}&ip={{switcher_ip}}
         method: "POST"
 ```
 
@@ -67,7 +60,7 @@ Define RESTful Sensor and other Template sensors depending on it in HA.
 ```YAML
 sensor:
       - platform: rest
-        resource: http://192.168.1.1:8000/switcher/get_state
+        resource: http://<<WEB_API_IP>>:8000/switcher/get_state?id=<<DEVICE_ID>>&ip=<<SWITCHER_IP>>
         name: Switcher WebAPI
         json_attributes:
           - state
@@ -124,7 +117,11 @@ sensor:
             friendly_name: "State"
             icon_template: mdi:shower
             value_template: >-
-              {{ state_attr('sensor.switcher_webapi', 'state') }}  
+               {% if state_attr('sensor.switcher_webapi', 'state') == 'ON' %}
+                  on
+               {% else %}
+                  off
+               {% endif %}
 ```
 
 ## Input Select
@@ -151,6 +148,10 @@ script:
           sequence:
               - service: rest_command.switcher_turn_on
                 data_template:
+                  switcher_web_api_ip: <<WEB_API_IP>>
+                  switcher_web_api_port: 8000
+                  switcher_device_id: <<DEVICE_ID>>
+                  switcher_ip: <<SWITCHER_IP>>
                   minutes: '{{ states("input_select.switcher_timer_minutes_input_select") }}'
               - service: homeassistant.update_entity
                 entity_id: sensor.switcher_webapi
@@ -161,6 +162,11 @@ script:
               - service: rest_command.switcher_turn_on
               - service: homeassistant.update_entity
                 entity_id: sensor.switcher_webapi
+                data_template:
+                  switcher_web_api_ip: <<WEB_API_IP>>
+                  switcher_web_api_port: 8000
+                  switcher_device_id: <<DEVICE_ID>>
+                  switcher_ip: <<SWITCHER_IP>>
 
       switcher_turn_off:
           alias: Turn Off
@@ -168,6 +174,11 @@ script:
               - service: rest_command.switcher_turn_off
               - service: homeassistant.update_entity
                 entity_id: sensor.switcher_webapi
+                data_template:
+                  switcher_web_api_ip: <<WEB_API_IP>>
+                  switcher_web_api_port: 8000
+                  switcher_device_id: <<DEVICE_ID>>
+                  switcher_ip: <<SWITCHER_IP>>
 ```
 
 ## Switch
@@ -182,7 +193,7 @@ switch:
               friendly_name: Boiler
               icon_template: mdi:shower
               entity_id: sensor.switcher_webapi
-              value_template: "{{ is_state_attr('sensor.switcher_webapi', 'state', 'on') }}"
+              value_template: "{{ is_state('sensor.switcher_webapi_state', 'on') }}"
               turn_on:
                   service: script.turn_on
                   data:
