@@ -164,25 +164,25 @@ script:
           alias: Turn On
           sequence:
               - service: rest_command.switcher_turn_on
-              - service: homeassistant.update_entity
-                entity_id: sensor.switcher_webapi
                 data_template:
                   switcher_web_api_ip: <<WEB_API_IP>>
                   switcher_web_api_port: 8000
                   switcher_device_id: <<DEVICE_ID>>
                   switcher_ip: <<SWITCHER_IP>>
+              - service: homeassistant.update_entity
+                entity_id: sensor.switcher_webapi
 
       switcher_turn_off:
           alias: Turn Off
           sequence:
               - service: rest_command.switcher_turn_off
-              - service: homeassistant.update_entity
-                entity_id: sensor.switcher_webapi
                 data_template:
                   switcher_web_api_ip: <<WEB_API_IP>>
                   switcher_web_api_port: 8000
                   switcher_device_id: <<DEVICE_ID>>
                   switcher_ip: <<SWITCHER_IP>>
+              - service: homeassistant.update_entity
+                entity_id: sensor.switcher_webapi
 ```
 
 ## Switch
@@ -196,7 +196,6 @@ switch:
           switcher_webapi:
               friendly_name: Boiler
               icon_template: mdi:shower
-              entity_id: sensor.switcher_webapi
               value_template: "{{ is_state('sensor.switcher_webapi_state', 'on') }}"
               turn_on:
                   service: script.turn_on
