@@ -19,7 +19,9 @@ In this solution we will be using [**Switcher WebAPI**](https://github.com/Tomer
 2. Download and extract the whole [aioswitcher repository](https://github.com/TomerFi/aioswitcher).
 3. Copy the "discover_devices.py" file from "scripts" folder to "src" folder.
 4. Run the follwing command from "src" folder, this will run the discovery for 30 seconds.
-`python discover_devices.py 30`
+```
+python discover_devices.py 30
+```
 
 Should look like this:
 ```
