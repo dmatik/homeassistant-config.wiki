@@ -8,12 +8,36 @@ In this solution we will be using [**Switcher WebAPI**](https://github.com/Tomer
 
 # Prerequisites
 * Install and configure your Switcher device.
-* Collect the following information from the device’s (Use this [script](https://github.com/TomerFi/aioswitcher/blob/dev/scripts/discover_devices.py) to retrieve the device_id):
+* Collect the following information from the device’s (Use this [script](https://github.com/TomerFi/aioswitcher/blob/dev/scripts/discover_devices.py) to retrieve the device_id, more on this below):
   * ip_address
   * device_id
 * Install docker (preferably with docker-compose)
 
 # How
+## Discover Devices Info
+1. Install latest Python (Currently 3.9).
+2. Download and extract the whole [aioswitcher repository](https://github.com/TomerFi/aioswitcher).
+3. Copy the "discover_devices.py" file from "scripts" folder to "src" folder.
+4. Run the follwing command from "src" folder, this will run the discovery for 30 seconds.
+`python discover_devices.py 30`
+
+Should look like this:
+```
+C:\Downloads\HA\aioswitcher-dev\src>python discover_devices.py 5
+{   'auto_shutdown': '03:00:00',
+    'device_id': 'XXXXXX',
+    'device_state': <DeviceState.OFF: ('0000', 'off')>,
+    'device_type': <DeviceType.MINI: ('Switcher Mini', '0f', <DeviceCategory.WATER_HEATER: 1>)>,
+    'electric_current': 0.0,
+    'ip_address': 'X.X.X.X',
+    'last_data_update': datetime.datetime(2021, 7, 10, 19, 59, 22, 291648),
+    'mac_address': 'XX:XX:XX:XX:XX:XX',
+    'name': 'Switcher Mini 3472',
+    'power_consumption': 0,
+    'remaining_time': '00:00:00'}
+```
+
+
 ## WebAPI container
 Setup Switcher WebAPI container in docker using its the [documentation](https://switcher-webapi.tomfi.info).  
 This is example of working Docker Compose (change to your values):
