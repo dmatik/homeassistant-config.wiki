@@ -16,16 +16,19 @@ In this solution we will be using [**Switcher WebAPI**](https://github.com/Tomer
 # How
 ## Discover Devices Info
 1. Install latest Python (Currently 3.9).
-2. Download and extract the whole [aioswitcher repository](https://github.com/TomerFi/aioswitcher).
-3. Copy the "discover_devices.py" file from "scripts" folder to "src" folder.
-4. Run the follwing command from "src" folder, this will run the discovery for 30 seconds.
+2. Install "aioswitcher" module with the below command.
+```
+pip install aioswitcher
+```
+3. Download the [script](https://github.com/TomerFi/aioswitcher/blob/dev/scripts/discover_devices.py).
+4. Run the following command from the folder you put the script, this will run the discovery for 30 seconds.
 ```
 python discover_devices.py 30
 ```
 
 Should look like this:
 ```
-C:\Downloads\HA\aioswitcher-dev\src>python discover_devices.py 5
+C:\Downloads\HA\aioswitcher-dev\scripts>python discover_devices.py 5
 {   'auto_shutdown': '03:00:00',
     'device_id': 'XXXXXX',
     'device_state': <DeviceState.OFF: ('0000', 'off')>,
